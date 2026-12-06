@@ -534,9 +534,10 @@ def main():
             gbm_ranks = get_ranks(probs_ensemble)
             ridge_ranks = get_ranks(ridge_probs)
 
+            wg = 0.6 if drift <= -0.01 else 0.7
             scored = []
             for i, g in enumerate(qualified):
-                score = 0.7 * gbm_ranks[i] + 0.3 * ridge_ranks[i]
+                score = wg * gbm_ranks[i] + (1.0 - wg) * ridge_ranks[i]
                 endur_val = test_features[i][FEATURE_KEYS.index("log_proj_endur")] if i < len(test_features) else 0.0
                 prob_val = probs_ensemble[i]
                 scored.append((g, score, endur_val, prob_val))
@@ -622,9 +623,10 @@ def main():
 
             gbm_ranks_d = get_ranks(probs_diag)
             ridge_ranks_d = get_ranks(ridge_probs_diag)
+            wg_d = 0.6 if drift <= -0.01 else 0.7
             scored_d = []
             for i, g in enumerate(qualified):
-                score = 0.7 * gbm_ranks_d[i] + 0.3 * ridge_ranks_d[i]
+                score = wg_d * gbm_ranks_d[i] + (1.0 - wg_d) * ridge_ranks_d[i]
                 endur_val = features[i][FEATURE_KEYS.index("log_proj_endur")]
                 scored_d.append((g, score, endur_val, probs_diag[i]))
             scored_d.sort(key=lambda x: (x[1], x[2]), reverse=True)
@@ -962,9 +964,10 @@ def process_one_file(in_path, out_path):
     gbm_ranks = get_ranks(probs_ensemble)
     ridge_ranks = get_ranks(ridge_probs)
 
+    wg = 0.6 if drift <= -0.01 else 0.7
     combined_scores = []
     for i, g in enumerate(qualified):
-        score = 0.7 * gbm_ranks[i] + 0.3 * ridge_ranks[i]
+        score = wg * gbm_ranks[i] + (1.0 - wg) * ridge_ranks[i]
         endur_val = features[i][FEATURE_KEYS.index("log_proj_endur")]
         prob_val = probs_ensemble[i]
         combined_scores.append((g, score, endur_val, prob_val))
